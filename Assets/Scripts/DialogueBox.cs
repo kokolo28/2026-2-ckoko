@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
 public class DialogueBox : MonoBehaviour
@@ -12,16 +13,23 @@ public class DialogueBox : MonoBehaviour
  public bool isOpen = false;
  public Talk nearTalk;
 public Door nearDoor;   // 추가
+ public Image portraitImage;
  private Talk current;
  private int index = 0;
  private bool choosing = false;
+private int pick = 1;
  void Update()
  {
+     if (Time.timeScale == 0f) { return; }
   Keyboard kb = Keyboard.current;
   if (choosing)
   {
-   if (kb.digit1Key.wasPressedThisFrame) { Choose(1); }
-   else if (kb.digit2Key.wasPressedThisFrame) { Choose(2); }
+   bool up = kb.upArrowKey.wasPressedThisFrame;
+            bool down = kb.downArrowKey.wasPressedThisFrame;
+            if (up) { pick = 1; DrawChoices(); }
+            if (down) { pick = 2; DrawChoices(); }
+            if (kb.eKey.wasPressedThisFrame) { Choose(pick); }
+
   }
   else if (kb.eKey.wasPressedThisFrame)
   {
@@ -42,6 +50,9 @@ else if (nearDoor != null) { nearDoor.Use(); }   // 추가
  {
   nameText.text = current.lines[index].speaker;
   bodyText.text = current.lines[index].text;
+Sprite face = current.lines[index].portrait; 
+portraitImage.sprite = face;
+portraitImage.gameObject.SetActive(face != null);
   bool last = index == current.lines.Length - 1;
   if (last && current.choice1 != "") { ShowChoices(); }
  }
@@ -54,10 +65,19 @@ else if (nearDoor != null) { nearDoor.Use(); }   // 추가
  void ShowChoices()
  {
   choosing = true;
-  choiceText1.text = "1. " + current.choice1;
-  choiceText2.text = "2. " + current.choice2;
-  choicePanel.SetActive(true);
+        pick = 1;
+        DrawChoices();
+        choicePanel.SetActive(true);
+
  }
+void DrawChoices()
+    {
+        choiceText1.text = "   " + current.choice1;
+        choiceText2.text = "   " + current.choice2;
+        if (pick == 1) { choiceText1.text = "> " + current.choice1; }
+        else { choiceText2.text = "> " + current.choice2; }
+    }
+
  void Choose(int number)
  {
   Talk chosen = current;
