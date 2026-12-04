@@ -419,7 +419,7 @@ MonoBehaviour:
   picture: {fileID: 281117731}
   nameText: {fileID: 1672303035}
   bodyText: {fileID: 1259154639}
-  nextScene: SampleScene
+  nextScene: Stage1
 --- !u!1 &804904422
 GameObject:
   m_ObjectHideFlags: 0
